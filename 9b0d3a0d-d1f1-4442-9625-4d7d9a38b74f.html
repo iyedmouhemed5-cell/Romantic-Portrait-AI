@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Romantic Portrait AI - Generate Beautiful Couple Portraits</title>
+    <meta name="description" content="Upload your photos and generate realistic romantic portraits with AI. Create beautiful couple moments with cinematic quality.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'romantic-pink': '#fdf2f8',
+                        'romantic-rose': '#fecdd3',
+                        'romantic-red': '#e11d48',
+                        'romantic-dark': '#881337'
+                    },
+                    fontFamily: {
+                        'romantic': ['Georgia', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 50%, #fbcfe8 100%);
+        }
+        .upload-area {
+            border: 2px dashed #fecdd3;
+            transition: all 0.3s ease;
+        }
+        .upload-area:hover {
+            border-color: #e11d48;
+            background-color: #fdf2f8;
+        }
+        .portrait-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .portrait-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+<body class="min-h-screen gradient-bg font-romantic">
+    <!-- Header -->
+    <header class="bg-white shadow-sm">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="text-center md:text-left mb-4 md:mb-0">
+                    <h1 class="text-3xl font-bold text-romantic-red">Romantic Portrait AI</h1>
+                    <p class="text-romantic-dark mt-2">Create beautiful couple moments with AI</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm text-gray-600">Model: nano_banana</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Upload Section -->
+        <section class="max-w-4xl mx-auto bg-white rounded-2xl shadow-lg p-8 mb-12">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-romantic-dark mb-4">Upload Your Photos</h2>
+                <p class="text-gray-600">Upload clear frontal photos of you and your partner to generate romantic portraits</p>
+            </div>
+
+            <!-- Consent Checkbox -->
+            <div class="bg-romantic-pink rounded-lg p-6 mb-8">
+                <div class="flex items-start">
+                    <input type="checkbox" id="consent" class="mt-1 mr-3 h-5 w-5 text-romantic-red focus:ring-romantic-red border-gray-300 rounded">
+                    <label for="consent" class="text-sm text-gray-700">
+                        <strong>I confirm that I am 18 years or older</strong> and consent to upload photos for AI processing. 
+                        I understand that source photos will be automatically deleted after 24 hours and the generated content 
+                        will be non-explicit romantic portraits only.
+                    </label>
+                </div>
+            </div>
+
+            <!-- Upload Areas -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                <!-- My Photo Upload -->
+                <div class="text-center">
+                    <div class="upload-area rounded-xl p-8 cursor-pointer mb-4" id="myPhotoUpload">
+                        <i class="fas fa-user text-romantic-rose text-4xl mb-4"></i>
+                        <p class="text-lg font-semibold text-romantic-dark mb-2">Upload My Photo</p>
+                        <p class="text-sm text-gray-500">Clear frontal portrait</p>
+                        <input type="file" id="myPhoto" accept="image/*" class="hidden">
+                    </div>
+                    <div id="myPhotoPreview" class="hidden">
+                        <img id="myPreview" class="w-32 h-32 object-cover rounded-lg mx-auto mb-2">
+                        <button onclick="removePhoto('myPhoto')" class="text-romantic-red text-sm">Remove</button>
+                    </div>
+                </div>
+
+                <!-- Partner Photo Upload -->
+                <div class="text-center">
+                    <div class="upload-area rounded-xl p-8 cursor-pointer mb-4" id="partnerPhotoUpload">
+                        <i class="fas fa-heart text-romantic-rose text-4xl mb-4"></i>
+                        <p class="text-lg font-semibold text-romantic-dark mb-2">Upload Partner Photo</p>
+                        <p class="text-sm text-gray-500">Clear frontal portrait</p>
+                        <input type="file" id="partnerPhoto" accept="image/*" class="hidden">
+                    </div>
+                    <div id="partnerPhotoPreview" class="hidden">
+                        <img id="partnerPreview" class="w-32 h-32 object-cover rounded-lg mx-auto mb-2">
+                        <button onclick="removePhoto('partnerPhoto')" class="text-romantic-red text-sm">Remove</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Generate Button -->
+            <div class="text-center">
+                <button id="generateBtn" disabled class="bg-romantic-red text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-romantic-dark transition-colors duration-300 disabled:bg-gray-400 disabled:cursor-not-allowed">
+                    <i class="fas fa-magic mr-2"></i>Generate Magic
+                </button>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="resultsSection" class="max-w-6xl mx-auto hidden">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-romantic-dark mb-4">Your Romantic Portraits</h2>
+                <p class="text-gray-600">Download your beautiful AI-generated couple moments</p>
+            </div>
+
+            <!-- Portrait Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
+                <!-- Warm Close Hug -->
+                <div class="portrait-card bg-white rounded-2xl shadow-lg overflow-hidden">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold text-romantic-dark mb-4">Warm Close Hug</h3>
+                        <div class="relative">
+                            <img src="https://picsum.photos/400/500?random=1" alt="Warm close hug portrait" class="w-full h-96 object-cover rounded-lg" loading="lazy">
+                            <div class="absolute bottom-4 right-4 bg-black bg-opacity-50 text-white px-3 py-1 rounded-full text-sm">
+                                Preview
+                            </div>
+                        </div>
+                        <div class="mt-4 grid grid-cols-2 gap-2">
+                            <button class="download-btn bg-romantic-red text-white py-2 px-4 rounded-lg text-sm hover:bg-romantic-dark transition-colors" data-type="hug-hd">
+                                <i class="fas fa-download mr-1"></i>HD (1024×1280)
+                            </button>
+                            <button class="download-btn bg-romantic-rose text-romantic-dark py-2 px-4 rounded-lg text-sm hover:bg-romantic-pink transition-colors" data-type="hug-thumb">
+                                <i class="fas fa-download mr-1"></i>Thumbnail
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Gentle Kiss on Cheek -->
+                <div class="portrait-card bg-white rounded-2xl shadow-lg overflow-hidden">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold text-romantic-dark mb-4">Gentle Kiss on Cheek</h3>
+                        <div class="relative">
+                            <img src="https://picsum.photos/400/500?random=2" alt="Gentle kiss on cheek portrait" class="w-full h-96 object-cover rounded-lg" loading="lazy">
+                            <div class="absolute bottom-4 right-4 bg-black bg-opacity-50 text-white px-3 py-1 rounded-full text-sm">
+                                Preview
+                            </div>
+                        </div>
+                        <div class="mt-4 grid grid-cols-2 gap-2">
+                            <button class="download-btn bg-romantic-red text-white py-2 px-4 rounded-lg text-sm hover:bg-romantic-dark transition-colors" data-type="kiss-hd">
+                                <i class="fas fa-download mr-1"></i>HD (1024×1280)
+                            </button>
+                            <button class="download-btn bg-romantic-rose text-romantic-dark py-2 px-4 rounded-lg text-sm hover:bg-romantic-pink transition-colors" data-type="kiss-thumb">
+                                <i class="fas fa-download mr-1"></i>Thumbnail
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Soft Forehead Kiss -->
+                <div class="portrait-card bg-white rounded-2xl shadow-lg overflow-hidden">
+                    <div class="p-6">
+                        <h3 class="text-xl font-semibold text-romantic-dark mb-4">Soft Forehead Kiss</h3>
+                        <div class="relative">
+                            <img src="https://picsum.photos/400/500?random=3" alt="Soft forehead kiss portrait" class="w-full h-96 object-cover rounded-lg" loading="lazy">
+                            <div class="absolute bottom-4 right-4 bg-black bg-opacity-50 text-white px-3 py-1 rounded-full text-sm">
+                                Preview
+                            </div>
+                        </div>
+                        <div class="mt-4 grid grid-cols-2 gap-2">
+                            <button class="download-btn bg-romantic-red text-white py-2 px-4 rounded-lg text-sm hover:bg-romantic-dark transition-colors" data-type="forehead-hd">
+                                <i class="fas fa-download mr-1"></i>HD (1024×1280)
+                            </button>
+                            <button class="download-btn bg-romantic-rose text-romantic-dark py-2 px-4 rounded-lg text-sm hover:bg-romantic-pink transition-colors" data-type="forehead-thumb">
+                                <i class="fas fa-download mr-1"></i>Thumbnail
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Batch Download -->
+            <div class="text-center">
+                <button id="batchDownload" class="bg-romantic-dark text-white px-8 py-4 rounded-full font-semibold text-lg hover:bg-black transition-colors duration-300">
+                    <i class="fas fa-download mr-2"></i>Download All Images
+                </button>
+            </div>
+        </section>
+
+        <!-- Info Section -->
+        <section class="max-w-4xl mx-auto mt-16 bg-white rounded-2xl shadow-lg p-8">
+            <h2 class="text-2xl font-bold text-romantic-dark mb-6 text-center">How It Works</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center">
+                    <div class="bg-romantic-pink w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-upload text-romantic-red text-xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-romantic-dark mb-2">Upload Photos</h3>
+                    <p class="text-sm text-gray-600">Upload clear frontal photos of you and your partner</p>
+                </div>
+                <div class="text-center">
+                    <div class="bg-romantic-pink w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-magic text-romantic-red text-xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-romantic-dark mb-2">AI Generation</h3>
+                    <p class="text-sm text-gray-600">Our AI creates realistic romantic portraits</p>
+                </div>
+                <div class="text-center">
+                    <div class="bg-romantic-pink w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-download text-romantic-red text-xl"></i>
+                    </div>
+                    <h3 class="font-semibold text-romantic-dark mb-2">Download</h3>
+                    <p class="text-sm text-gray-600">Download your beautiful portraits in HD quality</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white mt-16 border-t border-gray-200">
+        <div class="container mx-auto px-4 py-8">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="text-center md:text-left mb-4 md:mb-0">
+                    <p class="text-romantic-dark font-semibold">Romantic Portrait AI</p>
+                    <p class="text-sm text-gray-600">Creating beautiful moments with AI technology</p>
+                </div>
+                <div class="text-center md:text-right">
+                    <p class="text-sm text-gray-500">
+                        Model: nano_banana • Generated: <span id="timestamp"></span>
+                    </p>
+                    <p class="text-xs text-gray-400 mt-2">Source photos automatically deleted after 24 hours</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Set current timestamp
+        document.getElementById('timestamp').textContent = new Date().toLocaleString();
+
+        // Upload area functionality
+        const uploadAreas = {
+            'myPhotoUpload': 'myPhoto',
+            'partnerPhotoUpload': 'partnerPhoto'
+        };
+
+        Object.entries(uploadAreas).forEach(([areaId, inputId]) => {
+            const area = document.getElementById(areaId);
+            const input = document.getElementById(inputId);
+            const preview = document.getElementById(inputId + 'Preview');
+            const previewImg = document.getElementById(inputId.replace('Photo', 'Preview'));
+
+            area.addEventListener('click', () => input.click());
+            area.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                area.classList.add('border-romantic-red', 'bg-romantic-pink');
+            });
+            area.addEventListener('dragleave', () => {
+                area.classList.remove('border-romantic-red', 'bg-romantic-pink');
+            });
+            area.addEventListener('drop', (e) => {
+                e.preventDefault();
+                area.classList.remove('border-romantic-red', 'bg-romantic-pink');
+                if (e.dataTransfer.files.length) {
+                    handleFileSelect(e.dataTransfer.files[0], inputId);
+                }
+            });
+
+            input.addEventListener('change', (e) => {
+                if (e.target.files.length) {
+                    handleFileSelect(e.target.files[0], inputId);
+                }
+            });
+        });
+
+        function handleFileSelect(file, inputId) {
+            if (!file.type.startsWith('image/')) {
+                alert('Please upload an image file');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const previewId = inputId.replace('Photo', 'Preview');
+                const previewContainerId = inputId + 'Preview';
+                
+                document.getElementById(previewId).src = e.target.result;
+                document.getElementById(previewContainerId).classList.remove('hidden');
+                document.getElementById(inputId + 'Upload').classList.add('hidden');
+                
+                checkGenerateButton();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removePhoto(inputId) {
+            document.getElementById(inputId).value = '';
+            document.getElementById(inputId + 'Preview').classList.add('hidden');
+            document.getElementById(inputId + 'Upload').classList.remove('hidden');
+            checkGenerateButton();
+        }
+
+        function checkGenerateButton() {
+            const consent = document.getElementById('consent').checked;
+            const myPhoto = document.getElementById('myPhoto').files.length > 0;
+            const partnerPhoto = document.getElementById('partnerPhoto').files.length > 0;
+            const generateBtn = document.getElementById('generateBtn');
+
+            generateBtn.disabled = !(consent && myPhoto && partnerPhoto);
+        }
+
+        document.getElementById('consent').addEventListener('change', checkGenerateButton);
+
+        // Generate button functionality
+        document.getElementById('generateBtn').addEventListener('click', function() {
+            if (!this.disabled) {
+                // Show loading state
+                this.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Generating...';
+                this.disabled = true;
+                
+                // Simulate AI processing (in real implementation, this would call your AI service)
+                setTimeout(() => {
+                    document.getElementById('resultsSection').classList.remove('hidden');
+                    document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+                    
+                    // Reset generate button
+                    this.innerHTML = '<i class="fas fa-magic mr-2"></i>Generate Magic';
+                    this.disabled = false;
+                }, 3000);
+            }
+        });
+
+        // Download functionality
+        document.querySelectorAll('.download-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const type = this.getAttribute('data-type');
+                alert('Downloading ' + type + ' image...');
+                // In real implementation, this would trigger actual download
+            });
+        });
+
+        document.getElementById('batchDownload').addEventListener('click', function() {
+            alert('Preparing all images for download...');
+            // In real implementation, this would create a zip file with all images
+        });
+    </script>
+</body>
+</html>
